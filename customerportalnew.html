@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Portal - Check Your Job Status</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 40px 30px;
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+
+        .search-form {
+            display: none;
+        }
+
+        .search-form.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.35);
+        }
+
+        .btn-search:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            padding: 40px 30px;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .customer-info {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .customer-info h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .jobs-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .job-card:hover {
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .job-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .job-number {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .job-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #ddd6fe;
+            color: #5b21b6;
+        }
+
+        .status-hold {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .job-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .back-button {
+            background: #f3f4f6;
+            color: #4b5563;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #e5e7eb;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .search-tabs {
+                flex-direction: column;
+            }
+            
+            .tab-button {
+                width: 100%;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Customer Portal</h1>
+            <p>Check your job status and project details</p>
+        </div>
+        
+        <div class="search-section">
+            <div class="search-tabs">
+                <button class="tab-button active" onclick="switchTab('name')">Search by Last Name</button>
+                <button class="tab-button" onclick="switchTab('job')">Search by Job Number</button>
+            </div>
+            
+            <form id="nameForm" class="search-form active" onsubmit="searchByName(event)">
+                <div class="form-group">
+                    <label for="lastName">Customer Last Name</label>
+                    <input type="text" id="lastName" class="form-control" required placeholder="Enter customer's last name">
+                </div>
+                <div class="form-group">
+                    <label for="optionalJobNumber">Job Number (Optional)</label>
+                    <input type="text" id="optionalJobNumber" class="form-control" placeholder="e.g., 4008 or UT-4008 to narrow search">
+                </div>
+                <small style="color: #6b7280; margin-top: 5px; display: block;">This will show all jobs for customers with this last name</small>
+                <button type="submit" class="btn-search">Search Jobs</button>
+            </form>
+            
+            <form id="jobForm" class="search-form" onsubmit="searchByJob(event)">
+                <div class="form-group">
+                    <label for="jobNumber">Job Number</label>
+                    <input type="text" id="jobNumber" class="form-control" required placeholder="e.g., 4008 or UT-4008">
+                    <small style="color: #6b7280; margin-top: 5px; display: block;">Enter the job number (with or without prefix)</small>
+                </div>
+                <button type="submit" class="btn-search">Search</button>
+            </form>
+            
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: #6b7280;">Searching for your information...</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+        
+        <div class="results-section" id="resultsSection">
+            <button class="back-button" onclick="backToSearch()">← Back to Search</button>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Replace with your n8n webhook URL
+        const WEBHOOK_URL = 'https://kingroofing.app.n8n.cloud/webhook/customer-portal';
+        
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update forms
+            document.querySelectorAll('.search-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            if (tab === 'name') {
+                document.getElementById('nameForm').classList.add('active');
+            } else {
+                document.getElementById('jobForm').classList.add('active');
+            }
+            
+            // Clear any error messages
+            hideError();
+        }
+        
+        async function searchByName(event) {
+            event.preventDefault();
+            
+            const lastName = document.getElementById('lastName').value;
+            let optionalJobNumber = document.getElementById('optionalJobNumber').value;
+            
+            // Auto-format the job number if provided
+            if (optionalJobNumber && !optionalJobNumber.includes('-')) {
+                optionalJobNumber = 'UT-' + optionalJobNumber.padStart(4, '0');
+            }
+            
+            await performSearch({
+                searchType: 'name',
+                lastName: lastName,
+                jobNumber: optionalJobNumber || ''
+            });
+        }
+        
+        async function searchByJob(event) {
+            event.preventDefault();
+            
+            let jobNumber = document.getElementById('jobNumber').value.toUpperCase();
+            
+            // Auto-format the job number
+            if (!jobNumber.includes('-')) {
+                // If just digits, try to add UT- prefix (or detect from your system)
+                if (/^\d+$/.test(jobNumber)) {
+                    jobNumber = 'UT-' + jobNumber.padStart(4, '0');
+                }
+            } else if (jobNumber.match(/^[A-Z]{2}-\d+$/)) {
+                // If it has a prefix, ensure 4 digits after dash
+                const parts = jobNumber.split('-');
+                jobNumber = parts[0] + '-' + parts[1].padStart(4, '0');
+            }
+            
+            await performSearch({
+                searchType: 'job',
+                jobNumber: jobNumber
+            });
+        }
+        
+        async function performSearch(data) {
+            showLoading();
+            hideError();
+            
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    showError(result.message || 'No records found with the provided information.');
+                }
+                
+            } catch (error) {
+                hideLoading();
+                showError('Unable to connect to the server. Please try again later.');
+                console.error('Search error:', error);
+            }
+        }
+        
+        function displayResults(data) {
+            const resultsContent = document.getElementById('resultsContent');
+            
+            // Build customer info section
+            let html = `
+                <div class="customer-info">
+                    <h3>Customer Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Name</span>
+                            <span class="info-value">${data.customer.firstName} ${data.customer.lastName}</span>
+                        </div>
+                        ${data.customer.email ? `
+                        <div class="info-item">
+                            <span class="info-label">Email</span>
+                            <span class="info-value">${data.customer.email}</span>
+                        </div>` : ''}
+                        ${data.customer.phone ? `
+                        <div class="info-item">
+                            <span class="info-label">Phone</span>
+                            <span class="info-value">${data.customer.phone}</span>
+                        </div>` : ''}
+                        ${data.customer.address.street ? `
+                        <div class="info-item">
+                            <span class="info-label">Address</span>
+                            <span class="info-value">
+                                ${data.customer.address.street}<br>
+                                ${data.customer.address.city}, ${data.customer.address.state} ${data.customer.address.zip}
+                            </span>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            // Build jobs section
+            if (data.jobs && data.jobs.length > 0) {
+                html += '<h3 style="margin-bottom: 20px; color: #1f2937;">Your Jobs</h3>';
+                html += '<div class="jobs-list">';
+                
+                data.jobs.forEach(job => {
+                    const statusClass = getStatusClass(job.status);
+                    
+                    html += `
+                        <div class="job-card">
+                            <div class="job-header">
+                                <div>
+                                    <div class="job-title">${job.jobName}</div>
+                                    <div class="job-number">Job #${job.jobNumber}</div>
+                                </div>
+                                <span class="job-status ${statusClass}">${job.status}</span>
+                            </div>
+                            <div class="job-details">
+                                <div class="info-item">
+                                    <span class="info-label">Stage</span>
+                                    <span class="info-value">${job.stage}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Est. Completion</span>
+                                    <span class="info-value">${job.estimatedCompletion}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Assigned To</span>
+                                    <span class="info-value">${job.assignedTo}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Last Updated</span>
+                                    <span class="info-value">${formatDate(job.updated)}</span>
+                                </div>
+                            </div>
+                            ${job.description ? `
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+                                <span class="info-label">Description</span>
+                                <p style="margin-top: 8px; color: #4b5563; line-height: 1.6;">${job.description}</p>
+                            </div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            } else {
+                html += '<p style="color: #6b7280; text-align: center; padding: 20px;">No active jobs found.</p>';
+            }
+            
+            resultsContent.innerHTML = html;
+            
+            // Show results section
+            document.getElementById('resultsSection').classList.add('active');
+            document.querySelector('.search-section').style.display = 'none';
+        }
+        
+        function getStatusClass(status) {
+            const statusLower = status.toLowerCase();
+            if (statusLower.includes('complete')) return 'status-completed';
+            if (statusLower.includes('active') || statusLower.includes('progress')) return 'status-active';
+            if (statusLower.includes('hold') || statusLower.includes('pause')) return 'status-hold';
+            return 'status-pending';
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+        
+        function backToSearch() {
+            document.getElementById('resultsSection').classList.remove('active');
+            document.querySelector('.search-section').style.display = 'block';
+            
+            // Clear forms
+            document.getElementById('nameForm').reset();
+            document.getElementById('jobForm').reset();
+        }
+        
+        function showLoading() {
+            document.querySelector('.loading').classList.add('active');
+        }
+        
+        function hideLoading() {
+            document.querySelector('.loading').classList.remove('active');
+        }
+        
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.classList.add('active');
+        }
+        
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
